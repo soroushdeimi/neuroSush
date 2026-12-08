@@ -108,7 +108,7 @@ class TestRecurrent:
         kernel = ga.center_surround_kernel(n, 13.0, 1.05)
         got = ga.recurrent_input(state, n, 2, kernel)
         # the E source shifts by +2 in x, so the peak is at (0, 2)
-        assert torch.unravel_index(torch.argmax(got), got.shape) == (0, 2)
+        assert divmod(int(torch.argmax(got)), got.shape[1]) == (0, 2)
 
     def test_invalid(self):
         kernel = ga.center_surround_kernel(8, 13.0, 1.05)
