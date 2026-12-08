@@ -453,3 +453,14 @@ def test_other_cell_null_never_keeps_a_cells_own_peak(monkeypatch):
     assert not any((drawn == peaks).all(1).any() for drawn in seen)
     with pytest.raises(ValueError, match="at least 2"):
         remapping.permutation_null(grid, grid, peaks[:1], peaks[:1], variant="other_cell")
+
+
+def test_first_ring_ignores_negative_local_maxima():
+    sac = torch.full((9, 9), -0.5, dtype=torch.float64)
+    sac[4, 4] = 1.0
+    sac[1, 4] = sac[7, 4] = sac[4, 1] = -0.1
+    dist, _ = remapping._sac_first_ring(sac, 5, 5)
+    assert dist.numel() == 0
+    sac[1, 4] = 0.4
+    dist, _ = remapping._sac_first_ring(sac, 5, 5)
+    assert dist.tolist() == [3.0]

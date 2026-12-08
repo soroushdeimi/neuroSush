@@ -339,7 +339,7 @@ def _derangement(n: int, generator: torch.Generator) -> torch.Tensor:
 def _sac_first_ring(sac: torch.Tensor, h: int, w: int) -> tuple[torch.Tensor, torch.Tensor]:
     """Distances and angles (rad) of the first ring of SAC local maxima.
 
-    The first ring is the set of local maxima whose distance from the SAC
+    The first ring is the set of positive local maxima whose distance from the SAC
     centre is within [0.7, 1.3] of the nearest such maximum.
     """
     cy, cx = h - 1, w - 1
@@ -360,7 +360,8 @@ def _sac_first_ring(sac: torch.Tensor, h: int, w: int) -> tuple[torch.Tensor, to
     neighbours = torch.where(
         torch.isfinite(neighbours), neighbours, torch.full_like(neighbours, float("-inf"))
     )
-    is_max = (sac >= neighbours).all(0) & torch.isfinite(sac)
+    # a repeat of the pattern correlates positively; negative bumps are not grid peaks
+    is_max = (sac >= neighbours).all(0) & torch.isfinite(sac) & (sac > 0)
     is_max[cy, cx] = False
     d = dist[is_max]
     if d.numel() == 0:
