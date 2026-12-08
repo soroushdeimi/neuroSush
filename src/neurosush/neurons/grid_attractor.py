@@ -253,7 +253,7 @@ def recurrent_input(
     row, col = state.dim() - 2, state.dim() - 1
     q = torch.zeros_like(state)
     for mask, ex, ey in _direction_masks(n):
-        q = q + torch.roll(state * mask, (shift * ey, shift * ex), (row, col))
+        q = q + torch.roll(state * mask.to(state.device), (shift * ey, shift * ex), (row, col))
     return torch.fft.ifft2(torch.fft.fft2(kernel) * torch.fft.fft2(q)).real  # type: ignore[no-any-return]
 
 
@@ -285,7 +285,10 @@ def velocity_drive(
     ex, ey = direction_labels(n)
     # float64 so the drive does not depend on the velocity's dtype (an int label
     # times a Python float would otherwise promote to float32).
-    ex, ey = ex.to(torch.float64), ey.to(torch.float64)
+    velocity = vx if isinstance(vx, torch.Tensor) else vy
+    device = velocity.device if isinstance(velocity, torch.Tensor) else ex.device
+    dtype = torch.float32 if device.type == "mps" else torch.float64  # mps has no float64
+    ex, ey = ex.to(device=device, dtype=dtype), ey.to(device=device, dtype=dtype)
     # A per-batch velocity (B,) is broadcast over the (n, n) sheet.
     vx = vx.reshape(-1, 1, 1) if isinstance(vx, torch.Tensor) and vx.dim() == 1 else vx
     vy = vy.reshape(-1, 1, 1) if isinstance(vy, torch.Tensor) and vy.dim() == 1 else vy
@@ -329,7 +332,7 @@ def can_step(
     _check_tau_dt(tau_ms, dt)
     _check_velocity(vx, vy)
     h = dt / tau_ms
-    drive = velocity_drive(n, alpha, vx, vy).to(state.dtype)
+    drive = velocity_drive(n, alpha, vx, vy).to(state.dtype).to(state.device)
     recurrent = recurrent_input(state, n, shift, kernel)
     field = recurrent + drive
     return (1.0 - h) * state + h * torch.clamp(field, min=0.0)

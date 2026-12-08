@@ -29,6 +29,11 @@ import torch
 from neurosush.spatial.graph_world import GraphWorld
 
 
+def _wide_float(device: torch.device) -> torch.dtype:
+    """float64 where the device supports it, float32 on mps."""
+    return torch.float32 if device.type == "mps" else torch.float64
+
+
 def transition_table(world: GraphWorld) -> torch.Tensor:
     """Return the deterministic destination table of a world, shape ``(n_nodes, n_actions)``.
 
@@ -62,7 +67,8 @@ def transition_matrix(table: torch.Tensor) -> torch.Tensor:
             ``{-1} union [0, n_nodes)``.
 
     Returns:
-        A float64 tensor of shape ``(n_nodes, n_nodes)`` on ``table``'s device whose rows
+        A float64 (float32 on mps) tensor of shape ``(n_nodes, n_nodes)`` on ``table``'s
+        device whose rows
         sum to one.
 
     Raises:
@@ -82,7 +88,8 @@ def transition_matrix(table: torch.Tensor) -> torch.Tensor:
     if (allowed_count == 0).any():
         node = int((allowed_count == 0).nonzero().flatten()[0])
         raise ValueError(f"node {node} has no allowed action")
-    transition = torch.zeros(n, n, dtype=torch.float64, device=table.device)
+    dtype = _wide_float(table.device)
+    transition = torch.zeros(n, n, dtype=dtype, device=table.device)
     rows = torch.arange(n, device=table.device)
     for a in range(actions):
         mask = allowed[:, a]
@@ -90,7 +97,7 @@ def transition_matrix(table: torch.Tensor) -> torch.Tensor:
             continue
         transition.index_put_(
             (rows[mask], table[mask, a]),
-            1.0 / allowed_count[mask].double(),
+            1.0 / allowed_count[mask].to(dtype),
             accumulate=True,
         )
     return transition
@@ -107,7 +114,7 @@ def transition_matrix_from_walks(walks: Sequence[torch.Tensor]) -> torch.Tensor:
         walks: A non-empty sequence of 1-D node sequences.
 
     Returns:
-        A float64 tensor of shape ``(n_nodes, n_nodes)`` on the input device where
+        A float64 (float32 on mps) tensor of shape ``(n_nodes, n_nodes)`` on the input device where
         ``n_nodes`` is one past the largest node index seen.
 
     Raises:
@@ -123,12 +130,13 @@ def transition_matrix_from_walks(walks: Sequence[torch.Tensor]) -> torch.Tensor:
         if walk.numel() > 0 and int(walk.min()) < 0:
             raise ValueError(f"node indices must be nonnegative, got {int(walk.min())}")
         n = max(n, int(walk.max()) + 1 if walk.numel() > 0 else 0)
-    counts = torch.zeros(n, n, dtype=torch.float64, device=device)
+    dtype = _wide_float(device)
+    counts = torch.zeros(n, n, dtype=dtype, device=device)
     for walk in walks:
         if walk.numel() < 2:
             continue
         src, dst = walk[:-1].long(), walk[1:].long()
-        counts.index_put_((src, dst), torch.ones_like(src, dtype=torch.float64), accumulate=True)
+        counts.index_put_((src, dst), torch.ones_like(src, dtype=dtype), accumulate=True)
     rowsum = counts.sum(1, keepdim=True)
     return torch.where(rowsum > 0, counts / rowsum.clamp_min(1), torch.zeros_like(counts))
 
@@ -205,7 +213,9 @@ def successor_eigenvectors(matrix: torch.Tensor) -> SuccessorEigenvectors:
     """
     if matrix.ndim != 2 or matrix.shape[0] != matrix.shape[1]:
         raise ValueError(f"matrix must be square, got shape {tuple(matrix.shape)}")
-    eigenvalues, eigenvectors = torch.linalg.eig(matrix)
+    # mps does not implement eig, so decompose on the CPU there
+    source = matrix.cpu() if matrix.device.type == "mps" else matrix
+    eigenvalues, eigenvectors = torch.linalg.eig(source)
     order = torch.argsort(eigenvalues.abs(), descending=True, stable=True)
     eigenvalues = eigenvalues[order]
     eigenvectors = eigenvectors[:, order]
@@ -214,7 +224,7 @@ def successor_eigenvectors(matrix: torch.Tensor) -> SuccessorEigenvectors:
     phase = eigenvectors[pivot, torch.arange(eigenvectors.shape[1])]
     phase = torch.where(phase.abs() > 0, phase.abs() / phase, torch.ones_like(phase))
     eigenvectors = eigenvectors * phase[None, :]
-    return SuccessorEigenvectors(eigenvalues, eigenvectors)
+    return SuccessorEigenvectors(eigenvalues.to(matrix.device), eigenvectors.to(matrix.device))
 
 
 def value_iteration(

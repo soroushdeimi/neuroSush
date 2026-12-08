@@ -7,6 +7,7 @@ import itertools
 import pytest
 import torch
 
+from neurosush.spatial import successor
 from neurosush.spatial.graph_world import GraphWorld
 from neurosush.spatial.successor import (
     sr_td_update,
@@ -277,3 +278,19 @@ class TestTruncatedSeries:
             truncated_series(torch.eye(2), 1.0, 5)
         with pytest.raises(ValueError, match="terms"):
             truncated_series(torch.eye(2), 0.5, 0)
+
+
+mps = pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs an Apple GPU")
+
+
+@mps
+def test_successor_functions_run_on_mps():
+    table = torch.tensor([[1, 0], [0, 1]], device="mps")
+    transition = successor.transition_matrix(table)
+    assert transition.device.type == "mps"
+    assert transition.sum(1).tolist() == [1.0, 1.0]
+    walks = successor.transition_matrix_from_walks([torch.tensor([0, 1, 0], device="mps")])
+    assert walks.tolist() == [[0.0, 1.0], [1.0, 0.0]]
+    values = successor.successor_eigenvectors(walks).eigenvalues
+    assert values.device.type == "mps"
+    assert values.abs().tolist() == pytest.approx([1.0, 1.0])
