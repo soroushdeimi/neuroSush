@@ -1,6 +1,6 @@
 # Graph and compile readiness audit
 
-This inventory covers all 49 Behavior subclasses under `src/neurosush`, including the
+This inventory covers all 51 Behavior subclasses under `src/neurosush`, including the
 private abstract input base, plus `Behavior` itself. The CPU inventory test discovers
 inheritance and requires every row. Values below include inherited `graph_safe` flags.
 “CompiledStepper” describes its admission policy, not a claim of successful CUDA execution
@@ -37,6 +37,7 @@ are acceptable when static; changing per-step branches need `graph_key` or devic
 | `Dopamine` | false (from Behavior) | No | [modulation.py:69](../src/neurosush/modulation.py#L69): Updates Python float net.dopamine; no tensor sync in its own arithmetic, but captured Python state would freeze. | Device scalar recurrence with specified dtype and public-state/checkpoint compatibility. |
 | `ELIF` | true (from LIF) | Yes | [neurons/models.py:141](../src/neurosush/neurons/models.py#L141): Inherits LIF.forward; derivative override at models.py:185 adds a fixed-shape exponential. | None identified in forward; GPU execution remains to be checked. |
 | `Fire` | true | Yes | [neurons/models.py:391](../src/neurosush/neurons/models.py#L391): Delegates to initialized group.model.fire (LIF :147, AdaptiveELIF :246, Izhikevich :365, HodgkinHuxley :441). | None identified in forward; GPU execution remains to be checked. |
+| `GridAttractor` | true | Yes | [neurons/grid_attractor.py:494](../src/neurosush/neurons/grid_attractor.py#L494): Fixed-shape FFT, roll and clamp; masks and fft2(kernel) are built in initialize. | None identified in forward; GPU execution remains to be checked. |
 | `HodgkinHuxley` | true | Yes | [neurons/hodgkin_huxley.py:389](../src/neurosush/neurons/hodgkin_huxley.py#L389): Static substeps loop; fixed-shape gate/membrane arithmetic and spike masks. | None identified in forward; GPU execution remains to be checked. |
 | `ISTDP` | true | Yes | [synapses/plasticity.py:617](../src/neurosush/synapses/plasticity.py#L617): Branches on fixed connectivity; fixed-shape updates, including indexed sparse edges. | None identified in forward; GPU execution remains to be checked. |
 | `InherentNoise` | false (from Behavior) | Yes via draw; graph conditional | [neurons/competition.py:212](../src/neurosush/neurons/competition.py#L212): Random samples drawn eagerly by CompiledStepper; GraphStepper checks CUDA generator and random_numbers_supported(). | No compile change; graph RNG compatibility must be checked on GPU. |
@@ -64,6 +65,7 @@ are acceptable when static; changing per-step branches need `graph_key` or devic
 | `TraceRecorder` | false (from Behavior) | Yes, eager after step | [viz/trace.py:297](../src/neurosush/viz/trace.py#L297): Order.RECORD bypasses readiness checks. Appends steps and advances Python _count; capacity/interval are Python decisions. | For capture: device cursor and overflow/interval contract; preallocation alone is insufficient. |
 | `Traces` | true | Yes | [synapses/traces.py:122](../src/neurosush/synapses/traces.py#L122): Fixed-shape tensor arithmetic/masking; no host scalar extraction in forward. | None identified in forward; GPU execution remains to be checked. |
 | `TripletSTDP` | true | Yes | [synapses/triplet.py:250](../src/neurosush/synapses/triplet.py#L250): Delegates to fixed-shape compute and tensor weight addition. | None identified in forward; GPU execution remains to be checked. |
+| `VelocityControlledOscillator` | false (from Behavior) | No | [neurons/vco.py:225](../src/neurosush/neurons/vco.py#L225): Fixed-shape phase integration and interference on group state. | Graph capture not attempted. |
 | `VoltageHomeostasis` | true | Yes | [neurons/homeostasis.py:196](../src/neurosush/neurons/homeostasis.py#L196): Fixed-shape tensor arithmetic/masking; no host scalar extraction in forward. | None identified in forward; GPU execution remains to be checked. |
 | `WeightClip` | true | Yes | [synapses/constraints.py:76](../src/neurosush/synapses/constraints.py#L76): Fixed-shape tensor arithmetic/masking; no host scalar extraction in forward. | None identified in forward; GPU execution remains to be checked. |
 | `WeightInit` | true | Yes | [core/behavior.py:37](../src/neurosush/core/behavior.py#L37): Inherits empty Behavior.forward; allocation/randomness occur only in initialize. | None identified in forward; GPU execution remains to be checked. |
