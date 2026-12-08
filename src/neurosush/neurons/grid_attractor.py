@@ -397,7 +397,8 @@ def bump_displacement(a: torch.Tensor, b: torch.Tensor, n: int) -> tuple[int, in
     if not torch.isfinite(a).all() or not torch.isfinite(b).all():
         raise ValueError("a and b must be finite")
     corr = torch.fft.ifft2(torch.fft.fft2(a) * torch.conj(torch.fft.fft2(b))).real
-    iy, ix = torch.unravel_index(torch.argmax(corr), corr.shape)
+    # torch.unravel_index needs torch 2.2; the library supports 2.1
+    iy, ix = divmod(int(torch.argmax(corr)), corr.shape[1])
     return _wrap(-int(iy.item()), n), _wrap(-int(ix.item()), n)
 
 
