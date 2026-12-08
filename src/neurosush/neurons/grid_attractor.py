@@ -399,7 +399,7 @@ def bump_displacement(a: torch.Tensor, b: torch.Tensor, n: int) -> tuple[int, in
     corr = torch.fft.ifft2(torch.fft.fft2(a) * torch.conj(torch.fft.fft2(b))).real
     # torch.unravel_index needs torch 2.2; the library supports 2.1
     iy, ix = divmod(int(torch.argmax(corr)), corr.shape[1])
-    return _wrap(-int(iy.item()), n), _wrap(-int(ix.item()), n)
+    return _wrap(-iy, n), _wrap(-ix, n)
 
 
 def _sheet_side(size: int) -> int:
