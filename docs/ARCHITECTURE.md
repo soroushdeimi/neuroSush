@@ -68,6 +68,7 @@ cortical structures.
 | `spatial/probe.py` | `coordinates`, `position_probe` (coordinate decoding probes and shift controls) |
 | `spatial/controls.py` | `seen_targets`, `sensory_count_predictions` (behavioral and sensory control baselines) |
 | `spatial/relational.py` | `RelationalWorld`, `square_world`, `hex_world`, `line_world`, `family_tree_world`, `loop_world` (graph worlds beyond the square grid) |
+| `spatial/remapping.py` | `grid_at_place`, `min_dist`, `permutation_null`, `border_mask`, `grid_geometry` (grid and place remapping measures) |
 | `spatial/successor.py` | `successor_matrix`, `sr_td_update`, `successor_eigenvectors` (successor representation) |
 | `neurons/grid_attractor.py` | `GridAttractor`, `can_step`, `bump_displacement` (periodic continuous attractor) |
 | `neurons/vco.py` | `VelocityControlledOscillator`, `interference_rate` (oscillatory interference) |

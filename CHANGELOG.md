@@ -6,6 +6,7 @@ All notable changes to neuroSush are documented here, following the
 ## [Unreleased]
 
 ### Added
+- `neurosush.spatial.remapping`: grid-at-place and minimum-distance measures, place-peak permutation nulls, border control and grid geometry estimates.
 - `neurosush.spatial.relational`: square, hexagonal, transitive-inference, family-tree and lap-loop graph worlds with biased exploration.
 - `neurosush.spatial.successor`: successor representation (closed form, TD update, eigenvectors).
 - `neurosush.neurons.grid_attractor`: periodic continuous attractor sheet ([guide](docs/GRID_ATTRACTOR.md)). The tested preset uses shift 1, a deviation from the paper.
