@@ -65,7 +65,7 @@ def grid_peaks(rate: torch.Tensor, *, threshold: float = 0.5, margin: int = 1) -
     A bin is a peak if it is >= all eight neighbours and > threshold * max(rate).
     Bins within `margin` of the edge are excluded; NaN bins are ignored.
     """
-    r = rate.detach().double().cpu()
+    r = rate.detach().cpu().double()
     if r.ndim != 2 or min(r.shape) < 3:
         raise ValueError(f"rate must be a 2D map at least 3x3, got shape {tuple(r.shape)}")
     if not 0 <= threshold <= 1:
@@ -97,7 +97,7 @@ def place_peaks(maps: torch.Tensor) -> torch.Tensor:
     finite value (ties broken by the first bin in row-major order). A map with
     no finite value gives a NaN peak.
     """
-    m = maps.detach().double().cpu()
+    m = maps.detach().cpu().double()
     if m.ndim != 3:
         raise ValueError(f"maps must be (n_cells, H, W), got shape {tuple(m.shape)}")
     _, _, w = m.shape
@@ -125,7 +125,7 @@ def border_mask(
     from every border (2020 PDF p.28). shape is (H, W) in bins; the width is
     min(H, W). Returns (n_place,) of booleans.
     """
-    pa, pb = peaks_a.detach().double().cpu(), peaks_b.detach().double().cpu()
+    pa, pb = peaks_a.detach().cpu().double(), peaks_b.detach().cpu().double()
     if pa.ndim != 2 or pa.shape[1] != 2 or pb.shape != pa.shape:
         raise ValueError(
             f"peaks must be (n_place, 2) and equal, got {tuple(pa.shape)}, {tuple(pb.shape)}"
@@ -157,8 +157,8 @@ def grid_at_place(
     (x, y) bin coordinates; grid maps are (n_grid, H, W). Out-of-range or NaN
     samples are NaN.
     """
-    ga, gb = grid_a.detach().double().cpu(), grid_b.detach().double().cpu()
-    pa, pb = peaks_a.detach().double().cpu(), peaks_b.detach().double().cpu()
+    ga, gb = grid_a.detach().cpu().double(), grid_b.detach().cpu().double()
+    pa, pb = peaks_a.detach().cpu().double(), peaks_b.detach().cpu().double()
     if ga.ndim != 3 or gb.ndim != 3 or ga.shape != gb.shape:
         raise ValueError(
             f"grid maps must be (n_grid, H, W) and equal, got {tuple(ga.shape)}, {tuple(gb.shape)}"
@@ -199,9 +199,9 @@ def min_dist(
     for environment B. Returns (X, Y), each (n_grid, n_place). A grid with no
     peaks gives NaN.
     """
-    ga, gb = grid_a.detach().double().cpu(), grid_b.detach().double().cpu()
-    pa, pb = peaks_a.detach().double().cpu(), peaks_b.detach().double().cpu()
-    sc = scales.detach().double().cpu()
+    ga, gb = grid_a.detach().cpu().double(), grid_b.detach().cpu().double()
+    pa, pb = peaks_a.detach().cpu().double(), peaks_b.detach().cpu().double()
+    sc = scales.detach().cpu().double()
     if ga.ndim != 3 or gb.ndim != 3 or ga.shape != gb.shape:
         raise ValueError(
             f"grid maps must be (n_grid, H, W) and equal, got {tuple(ga.shape)}, {tuple(gb.shape)}"
@@ -235,7 +235,7 @@ def preserved_correlation(x: torch.Tensor, y: torch.Tensor) -> float:
     correlation is taken over all flattened pairs (the paper's gridAtPlace /
     minDist statistic). NaN pairs are excluded; NaN if fewer than 3 pairs.
     """
-    xf, yf = x.detach().double().cpu(), y.detach().double().cpu()
+    xf, yf = x.detach().cpu().double(), y.detach().cpu().double()
     if xf.shape != yf.shape:
         raise ValueError(f"x and y must have equal shape, got {tuple(xf.shape)}, {tuple(yf.shape)}")
     return _pearson(xf.flatten(), yf.flatten())
@@ -277,8 +277,8 @@ def permutation_null(
         raise ValueError(f"variant must be 'other_cell' or 'random', got {variant!r}")
     if not 0 <= border_fraction < 0.5:
         raise ValueError(f"border_fraction must be in [0, 0.5), got {border_fraction}")
-    ga, gb = grid_a.detach().double().cpu(), grid_b.detach().double().cpu()
-    pa, pb = peaks_a.detach().double().cpu(), peaks_b.detach().double().cpu()
+    ga, gb = grid_a.detach().cpu().double(), grid_b.detach().cpu().double()
+    pa, pb = peaks_a.detach().cpu().double(), peaks_b.detach().cpu().double()
     if ga.ndim != 3 or gb.ndim != 3 or ga.shape != gb.shape:
         raise ValueError(
             f"grid maps must be (n_grid, H, W) and equal, got {tuple(ga.shape)}, {tuple(gb.shape)}"
@@ -397,7 +397,7 @@ def grid_geometry(rate: torch.Tensor, *, peak_threshold: float = 0.5) -> GridGeo
         rate: (H, W) rate map in bins; scale in bins; orientation in radians;
         phase in [0, 1)^2.
     """
-    r = rate.detach().double().cpu()
+    r = rate.detach().cpu().double()
     if r.ndim != 2 or min(r.shape) < 4:
         raise ValueError(f"rate must be a 2D map at least 4x4, got shape {tuple(r.shape)}")
     if not torch.isfinite(r).any():
@@ -456,7 +456,7 @@ def correlation_structure(
     (n_cells, H, W) with the same cells in the same order. NaN if fewer than 3
     comparable pairs.
     """
-    ma, mb = maps_a.detach().double().cpu(), maps_b.detach().double().cpu()
+    ma, mb = maps_a.detach().cpu().double(), maps_b.detach().cpu().double()
     if ma.ndim != 3 or mb.ndim != 3 or ma.shape != mb.shape:
         raise ValueError(
             f"maps must be (n_cells, H, W) and equal, got {tuple(ma.shape)}, {tuple(mb.shape)}"

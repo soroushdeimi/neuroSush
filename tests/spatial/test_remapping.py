@@ -466,3 +466,23 @@ def test_first_ring_ignores_weak_local_maxima():
     sac[1, 4] = 0.4
     dist, _ = remapping._sac_first_ring(sac, 5, 5)
     assert dist.tolist() == [3.0]
+
+
+@pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs an Apple GPU")
+def test_measures_accept_mps_tensors():
+    maps = torch.rand(3, 16, 16, generator=torch.Generator().manual_seed(0))
+    peaks = torch.tensor([[3.0, 4.0], [8.0, 9.0]])
+    m, p, scales = maps.to("mps"), peaks.to("mps"), torch.ones(3, device="mps")
+    assert torch.equal(remapping.place_peaks(m), remapping.place_peaks(maps))
+    assert torch.equal(remapping.grid_peaks(m[0]), remapping.grid_peaks(maps[0]))
+    assert torch.equal(remapping.border_mask(p, p, (16, 16)), border_mask(peaks, peaks, (16, 16)))
+    for got, want in zip(
+        remapping.min_dist(m, m, p, p, scales),
+        remapping.min_dist(maps, maps, peaks, peaks, torch.ones(3)),
+        strict=True,
+    ):
+        assert torch.allclose(got, want, equal_nan=True)
+    assert remapping.correlation_structure(m, m) == remapping.correlation_structure(maps, maps)
+    got_null = remapping.permutation_null(m, m, p, p, n_permutations=3)
+    want_null = remapping.permutation_null(maps, maps, peaks, peaks, n_permutations=3)
+    assert torch.allclose(got_null, want_null, equal_nan=True)
