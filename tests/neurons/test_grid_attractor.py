@@ -490,3 +490,19 @@ def test_batched_initial_tensor(shape):
     initial = torch.rand(shape, generator=torch.Generator().manual_seed(0), dtype=torch.float64)
     _, group = _build(ga.PAPER, batch_size=2, initial=initial)
     assert torch.equal(group.activity, initial.expand(2, 64))
+
+
+mps = pytest.mark.skipif(not torch.backends.mps.is_available(), reason="needs an Apple GPU")
+
+
+@mps
+@pytest.mark.parametrize("tensor_velocity", [False, True])
+def test_can_step_on_mps_matches_cpu(tensor_velocity):
+    state = torch.rand(8, 8, generator=torch.Generator().manual_seed(0))
+    kernel = ga.center_surround_kernel(8, 13.0, 1.05).float()
+    cpu = ga.can_step(state, 8, 1, kernel, 0.1, 0.3, -0.2, 10.0, 0.5)
+    vx, vy = (0.3, -0.2)
+    if tensor_velocity:
+        vx, vy = torch.tensor(vx, device="mps"), torch.tensor(vy, device="mps")
+    got = ga.can_step(state.to("mps"), 8, 1, kernel.to("mps"), 0.1, vx, vy, 10.0, 0.5)
+    assert torch.allclose(got.cpu(), cpu, atol=1e-4)
