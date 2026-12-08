@@ -492,6 +492,12 @@ PLANNED: tuple[str, ...] = (
 
 # Public classes no plate covers, each with a one-sentence justification.
 EXEMPT: dict[str, str] = {
+    "neurosush.neurons.grid_attractor.GridAttractor": (
+        "A rate-based grid attractor sheet; no plate teaches it yet."
+    ),
+    "neurosush.neurons.vco.VelocityControlledOscillator": (
+        "An oscillatory interference grid cell model; no plate teaches it yet."
+    ),
     "neurosush.core.behavior.Behavior": (
         "The base class of all behaviors; the plates teach its subclasses, not the base."
     ),

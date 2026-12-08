@@ -5,6 +5,12 @@ All notable changes to neuroSush are documented here, following the
 
 ## [Unreleased]
 
+### Added
+- `neurosush.spatial.relational`: square, hexagonal, transitive-inference, family-tree and lap-loop graph worlds with biased exploration.
+- `neurosush.spatial.successor`: successor representation (closed form, TD update, eigenvectors).
+- `neurosush.neurons.grid_attractor`: periodic continuous attractor sheet ([guide](docs/GRID_ATTRACTOR.md)). The tested preset uses shift 1, a deviation from the paper.
+- `neurosush.neurons.vco`: oscillatory interference grid cell model, with hexagonal arrangement imposed by the chosen directions ([guide](docs/SPATIAL_MODELS.md)).
+
 ## [0.8.0] - 2026-11-27
 
 ### Added
