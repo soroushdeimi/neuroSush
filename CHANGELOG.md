@@ -5,6 +5,8 @@ All notable changes to neuroSush are documented here, following the
 
 ## [Unreleased]
 
+## [0.9.0] - 2026-12-09
+
 ### Added
 - `neurosush.tem.hierarchical`: experimental multi-stream TEM with a hierarchical shared memory ([results](docs/TEM.md#hierarchical-model)). Tested for learning on small 4x4 worlds only; the paper-size configuration has not been trained.
 - `neurosush.spatial.remapping`: grid-at-place and minimum-distance measures, place-peak permutation nulls, border control and grid geometry estimates.
