@@ -67,6 +67,8 @@ cortical structures.
 | `spatial/fields.py` | `grid_fraction`, `spatial_information_vs_shuffle`, `track_phase_slopes`, `summarize_classes` (spatial field evaluation metrics) |
 | `spatial/probe.py` | `coordinates`, `position_probe` (coordinate decoding probes and shift controls) |
 | `spatial/controls.py` | `seen_targets`, `sensory_count_predictions` (behavioral and sensory control baselines) |
+| `tem/hierarchy.py` | `block_mask`, `hierarchical_attractor`, `bind_subsampled` (stream masks and attractor) |
+| `tem/hierarchical.py` | `HierarchicalTEMConfig`, `HierarchicalTEM`, `train`, `accuracy` (experimental multi-stream TEM) |
 | `spatial/relational.py` | `RelationalWorld`, `square_world`, `hex_world`, `line_world`, `family_tree_world`, `loop_world` (graph worlds beyond the square grid) |
 | `spatial/remapping.py` | `grid_at_place`, `min_dist`, `permutation_null`, `border_mask`, `grid_geometry` (grid and place remapping measures) |
 | `spatial/successor.py` | `successor_matrix`, `sr_td_update`, `successor_eigenvectors` (successor representation) |

@@ -2,12 +2,17 @@
 
 from __future__ import annotations
 
+from typing import TYPE_CHECKING
+
 import torch
 import torch.nn.functional as F
 from torch import Tensor
 
 from .config import TEMConfig
 from .model import TEMOutput
+
+if TYPE_CHECKING:
+    from .hierarchical import HierarchicalTEMConfig, HierarchicalTEMOutput
 
 
 def _mean(values: Tensor, mask: Tensor | None) -> Tensor:
@@ -39,9 +44,9 @@ def sparsity_loss(p: Tensor, mask: Tensor | None = None) -> Tensor:
 
 
 def total_loss(
-    output: TEMOutput,
+    output: TEMOutput | HierarchicalTEMOutput,
     target: Tensor,
-    config: TEMConfig,
+    config: TEMConfig | HierarchicalTEMConfig,
     *,
     iteration: int = 0,
     mask: Tensor | None = None,
@@ -74,7 +79,7 @@ def total_loss(
     return loss, terms
 
 
-def loss_weights(config: TEMConfig, iteration: int) -> dict[str, float]:
+def loss_weights(config: TEMConfig | HierarchicalTEMConfig, iteration: int) -> dict[str, float]:
     """Return objective coefficients at an optimizer update."""
     latent = config.schedules(iteration)[3]
     return {

@@ -169,3 +169,28 @@ This loads checkpoint weights with restricted unpickling, runs walks across eval
 fresh fast memory per world, selects the most position-informative units for `g` and `p`, and exports
 rate maps, walk coordinates, prediction correctness, and first-visit new edge indicators while ensuring
 the file stays compact (<300 KB).
+
+## Hierarchical model
+
+`neurosush.tem.hierarchical` adds several temporal-filter streams with one shared memory
+per role; the generative memory is block upper triangular and its attractor stops early
+for the higher streams. It is experimental.
+
+Novel-edge accuracy after 2,000 updates on 4×4 worlds with 10 sensory labels, mean over
+three evaluation sets (`python experiments/hierarchical_tem_check.py --seed N --variant V`;
+torch 2.15, macOS CPU):
+
+| Variant | Training seeds | Accuracy, min to max | Mean |
+|---|---|---|---|
+| full | 0-11 | 0.34 to 0.48 | 0.43 |
+| plain | 0-5 | 0.12 to 0.40 | 0.32 |
+| memory-off (control) | 0-5 | 0.07 to 0.12 | 0.09 |
+| online frequency baseline | | | 0.21 |
+
+`plain` switches off `inference_memory_loss`, `calibrated_reductions` and
+`reliable_fusion`; one of its six seeds did not learn. Both rows use the bounded attractor.
+The three changes were switched together, so their separate effects are not measured.
+
+Not shown: the paper-size configuration has not been trained, these scores are not
+comparable with the single-memory table above (smaller worlds, shorter training) or with
+the paper, and no spatial analysis (grid, place or remapping) has been run on this model.
