@@ -420,17 +420,12 @@ class HierarchicalTEM(nn.Module):
             memory_mean_f = raw_mean_f.clamp(-1, 1)
             prior_f = prior[:, start:stop]
             if c.reliable_fusion:
-                error = F.cross_entropy(
-                    self._decode(p_memory, f), observation, reduction="none"
-                )
+                error = F.cross_entropy(self._decode(p_memory, f), observation, reduction="none")
                 quality = torch.stack((raw_mean_f.square().sum(-1), error), -1).detach()
                 sigma_prior_f = (
-                    F.softplus(self.path_sigmas[f].forward(state.g[:, start:stop]))
-                    + c.sigma_floor
+                    F.softplus(self.path_sigmas[f].forward(state.g[:, start:stop])) + c.sigma_floor
                 )
-                sigma_memory_f = (
-                    F.softplus(self.memory_sigmas[f].forward(quality)) + c.sigma_floor
-                )
+                sigma_memory_f = F.softplus(self.memory_sigmas[f].forward(quality)) + c.sigma_floor
             else:
                 sigma_f = (
                     F.softplus(self.sigmas[f].forward(torch.cat((prior_f, memory_mean_f), -1)))

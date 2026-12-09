@@ -43,6 +43,7 @@ VARIANTS = {
 
 
 def main() -> None:
+    """Train one seed and variant and print its scores as JSON."""
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--seed", type=int, required=True)
     parser.add_argument("--variant", choices=sorted(VARIANTS), default="full")
